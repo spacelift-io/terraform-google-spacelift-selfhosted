@@ -27,6 +27,17 @@ moved {
   to   = google_project_iam_member.gke-nodes_artifactregistry-reader[0]
 }
 
+# Gives the nodes read access to Cloud Storage in the project, so they can pull
+# images that a registry keeps in Cloud Storage. Granted whatever
+# create_container_registry is: with false, the nodes have no other role to
+# read images.
+resource "google_project_iam_member" "gke-nodes_storage-objectViewer" {
+  count   = var.enable_gke ? 1 : 0
+  role    = "roles/storage.objectViewer"
+  project = var.project
+  member  = "serviceAccount:${google_service_account.gke-nodes[0].email}"
+}
+
 resource "google_service_account" "spacelift-backend" {
   account_id   = "${var.app_service_account_name}-${var.seed}"
   display_name = "A service account used by spacelift backend pods to access GCP services"
