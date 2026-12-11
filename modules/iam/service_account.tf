@@ -27,11 +27,10 @@ moved {
   to   = google_project_iam_member.gke-nodes_artifactregistry-reader[0]
 }
 
-# Lets the nodes pull images that Google hosts in Cloud Storage, for example
-# the Google Cloud Marketplace deployer image from marketplace.gcr.io. Nodes
-# that run under their own service account need this role for it, and the
-# Artifact Registry reader role is not there with
-# create_container_registry = false.
+# Gives the nodes read access to Cloud Storage in the project, so they can pull
+# images that a registry keeps in Cloud Storage. Granted whatever
+# create_container_registry is: with false, the nodes have no other role to
+# read images.
 resource "google_project_iam_member" "gke-nodes_storage-objectViewer" {
   count   = var.enable_gke ? 1 : 0
   role    = "roles/storage.objectViewer"
